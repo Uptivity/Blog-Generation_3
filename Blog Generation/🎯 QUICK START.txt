@@ -1,0 +1,33 @@
+🚀 UPTIVITY BLOG GENERATION TOOL 2025
+=====================================
+
+✨ Modern React Frontend + Flask Backend
+🎨 #2EA3F2 Blue Theme + Montserrat Font
+👥 By Alexandru Dima & Connor Proudlock
+
+🎯 HOW TO START:
+===============
+
+1. Double-click "🚀 Start App.command"
+2. Wait for browser to open automatically
+3. Click Settings ⚙️ and add your API keys
+4. Start creating amazing blog content!
+
+🔑 GET FREE API KEYS:
+====================
+
+• Perplexity: perplexity.ai
+• Anthropic: anthropic.com  
+• Firecrawl: firecrawl.dev
+• DeepAI: deepai.org
+
+🎉 THAT'S IT!
+=============
+
+The app runs on:
+• Frontend: http://localhost:8000/app.html
+• Backend: http://localhost:5000
+
+Press Ctrl+C in terminal to stop.
+
+Happy blogging! 🚀

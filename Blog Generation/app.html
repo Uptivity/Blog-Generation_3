@@ -1,0 +1,3140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uptivity Blog Generation Tool 2025</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        :root {
+            --primary: #2EA3F2;
+            --blue-primary: #2EA3F2;
+            --blue-light: #e8f4fd;
+            --blue-dark: #1e7bb8;
+            --blue-hover: #2693d9;
+            --ring: #2EA3F2;
+            --sidebar-primary: #2EA3F2;
+            --font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            margin: 0;
+            padding: 0;
+            background: #fafafa;
+            transition: all 0.3s ease;
+        }
+
+        body.dark {
+            background: #0a0a0a;
+            color: #ffffff;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: var(--blue-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 0.5rem;
+            background: #e5e7eb;
+            border-radius: 0.25rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--blue-hover));
+            transition: width 0.3s ease;
+            border-radius: 0.25rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s;
+        }
+
+        body.dark .card,
+        .dark .card {
+            background: #1a1a1a;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px -5px rgba(46, 163, 242, 0.25);
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-family: var(--font-family);
+            transition: all 0.2s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(46, 163, 242, 0.1);
+        }
+
+        body.dark .input-field,
+        .dark .input-field {
+            background: #2a2a2a;
+            border-color: #404040;
+            color: white;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .product-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px -5px rgba(46, 163, 242, 0.25);
+        }
+
+        .product-card.selected {
+            border-color: var(--primary);
+            background: var(--blue-light);
+        }
+
+        body.dark .product-card,
+        .dark .product-card {
+            background: #1a1a1a;
+            border-color: #404040;
+            color: white;
+        }
+
+        body.dark .product-card.selected,
+        .dark .product-card.selected {
+            background: rgba(46, 163, 242, 0.1);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Modal styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        body.dark .modal-content {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        body.dark .modal-header {
+            border-bottom-color: #374151;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #6b7280;
+            cursor: pointer;
+            transition: color 0.2s;
+            padding: 0.25rem;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: #ef4444;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: #f9fafb;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        body.dark .stat-card {
+            background: #0a0a0a;
+            border-color: #374151;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.25rem;
+        }
+
+        body.dark .stat-label {
+            color: #9ca3af;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .btn-icon {
+            background: transparent;
+            border: 1px solid #e5e7eb;
+            color: var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        body.dark .btn-icon {
+            border-color: #374151;
+        }
+
+        .btn-icon:hover {
+            background: var(--blue-light);
+            border-color: var(--primary);
+        }
+
+        body.dark .btn-icon:hover {
+            background: rgba(46, 163, 242, 0.1);
+        }
+
+        .warning-message {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+        }
+
+        body.dark .warning-message {
+            background: rgba(245, 158, 11, 0.1);
+            color: #fbbf24;
+        }
+
+        .api-status-button {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .api-status-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .status-indicator-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .api-status-available {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #166534;
+        }
+
+        .api-status-available:hover {
+            background: #dcfce7;
+        }
+
+        .api-status-available .status-indicator-dot {
+            background: #22c55e;
+            box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+        }
+
+        .api-status-unavailable {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #991b1b;
+        }
+
+        .api-status-unavailable:hover {
+            background: #fee2e2;
+        }
+
+        .api-status-unavailable .status-indicator-dot {
+            background: #ef4444;
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+        }
+
+        .api-status-loading {
+            background: #fffbeb;
+            border-color: #fed7aa;
+            color: #92400e;
+        }
+
+        .api-status-loading .status-indicator-dot {
+            background: #f59e0b;
+            animation: pulse 2s infinite;
+        }
+
+        body.dark .api-status-available {
+            background: rgba(34, 197, 94, 0.1);
+            border-color: rgba(34, 197, 94, 0.3);
+            color: #4ade80;
+        }
+
+        body.dark .api-status-unavailable {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #f87171;
+        }
+
+        body.dark .api-status-loading {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: rgba(245, 158, 11, 0.3);
+            color: #fbbf24;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .status-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .status-modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        body.dark .status-modal-content {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .api-status-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        body.dark .api-status-item {
+            border-bottom-color: #374151;
+        }
+
+        .api-status-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .status-available {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-unavailable {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        body.dark .status-available {
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+        }
+
+        body.dark .status-unavailable {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // API Base URL
+        const API_BASE = 'http://localhost:5000/api';
+
+        // Main App Component
+        function App() {
+            const [currentStep, setCurrentStep] = useState(0);
+            const [isDarkMode, setIsDarkMode] = useState(() => {
+                // Load dark mode preference from localStorage
+                const saved = localStorage.getItem('darkMode');
+                return saved ? JSON.parse(saved) : false;
+            });
+            const [apiKeys, setApiKeys] = useState(() => {
+                // Load API keys from localStorage
+                const saved = localStorage.getItem('apiKeys');
+                return saved ? JSON.parse(saved) : {
+                    perplexity: '',
+                    anthropic: '',
+                    firecrawl: '',
+                    deepai: ''
+                };
+            });
+            const [formData, setFormData] = useState({
+                selectedProduct: '',
+                selectedIndustry: '',
+                urlStructure: '',
+                linkedKeywords: {},
+                seoKeywords: [],
+                generatedImages: [],
+                blogTitle: '',
+                finalContent: '',
+                scrapedData: null,
+                storageInfo: null
+            });
+
+            const steps = [
+                'Product Selection',
+                'Industry Selection', 
+                'URL Structure Input',
+                'Linked Keywords',
+                'SEO Keywords',
+                'Image Generation',
+                'Preview',
+                'Done'
+            ];
+
+            // Apply dark mode
+            useEffect(() => {
+                if (isDarkMode) {
+                    document.body.classList.add('dark');
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.body.classList.remove('dark');
+                    document.documentElement.classList.remove('dark');
+                }
+                // Save preference to localStorage
+                localStorage.setItem('darkMode', JSON.stringify(isDarkMode));
+            }, [isDarkMode]);
+
+            // Save API keys to localStorage
+            useEffect(() => {
+                localStorage.setItem('apiKeys', JSON.stringify(apiKeys));
+            }, [apiKeys]);
+
+            const nextStep = () => {
+                if (currentStep < steps.length - 1) {
+                    setCurrentStep(currentStep + 1);
+                }
+            };
+
+            const prevStep = () => {
+                if (currentStep > 0) {
+                    setCurrentStep(currentStep - 1);
+                }
+            };
+
+            const progressPercentage = ((currentStep + 1) / steps.length) * 100;
+
+            return (
+                <div className="min-h-screen">
+                    {/* Header */}
+                    <header className={`shadow-sm border-b ${isDarkMode ? 'bg-gray-900' : 'bg-white'}`}>
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex items-center justify-between h-16">
+                                <div className="flex items-center">
+                                    <h1 className="text-2xl font-bold" style={{color: 'var(--primary)'}}>
+                                        Uptivity Blog Generator
+                                    </h1>
+                                </div>
+                                <div className="flex items-center space-x-3">
+                                    <ApiStatusIndicator isDarkMode={isDarkMode} />
+                                    <button
+                                        onClick={() => setIsDarkMode(!isDarkMode)}
+                                        className={`p-2 rounded-lg transition-colors ${
+                                            isDarkMode 
+                                                ? 'hover:bg-gray-800 text-white' 
+                                                : 'hover:bg-gray-100 text-gray-600'
+                                        }`}
+                                    >
+                                        {isDarkMode ? '☀️' : '🌙'}
+                                    </button>
+                                    <Settings apiKeys={apiKeys} setApiKeys={setApiKeys} />
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Progress Bar */}
+                    <div className={`border-b ${isDarkMode ? 'bg-gray-900' : 'bg-white'}`}>
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                            <div className="flex items-center justify-between mb-2">
+                                <span className={`text-sm font-medium ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                                    Step {currentStep + 1} of {steps.length}
+                                </span>
+                                <span className={`text-sm font-medium ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                                    {Math.round(progressPercentage)}%
+                                </span>
+                            </div>
+                            <div className="progress-bar">
+                                <div 
+                                    className="progress-fill" 
+                                    style={{width: `${progressPercentage}%`}}
+                                ></div>
+                            </div>
+                            <div className="mt-2">
+                                <h2 className={`text-lg font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+                                    {steps[currentStep]}
+                                </h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Main Content */}
+                    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                        <div className="fade-in">
+                            {currentStep === 0 && (
+                                <ProductSelection 
+                                    formData={formData} 
+                                    setFormData={setFormData}
+                                    onNext={nextStep}
+                                />
+                            )}
+                            {currentStep === 1 && (
+                                <IndustrySelection 
+                                    formData={formData} 
+                                    setFormData={setFormData}
+                                    onNext={nextStep}
+                                    onPrev={prevStep}
+                                    apiKeys={apiKeys}
+                                />
+                            )}
+                            {currentStep === 2 && (
+                                <URLStructureInput 
+                                    formData={formData} 
+                                    setFormData={setFormData}
+                                    onNext={nextStep}
+                                    onPrev={prevStep}
+                                />
+                            )}
+                            {currentStep === 3 && (
+                                <LinkedKeywords 
+                                    formData={formData} 
+                                    setFormData={setFormData}
+                                    onNext={nextStep}
+                                    onPrev={prevStep}
+                                />
+                            )}
+                            {currentStep === 4 && (
+                                <SEOKeywords 
+                                    formData={formData} 
+                                    setFormData={setFormData}
+                                    onNext={nextStep}
+                                    onPrev={prevStep}
+                                />
+                            )}
+                            {currentStep === 5 && (
+                                <ImageGeneration 
+                                    formData={formData} 
+                                    setFormData={setFormData}
+                                    onNext={nextStep}
+                                    onPrev={prevStep}
+                                />
+                            )}
+                            {currentStep === 6 && (
+                                <BlogPreview 
+                                    formData={formData} 
+                                    setFormData={setFormData}
+                                    onNext={nextStep}
+                                    onPrev={prevStep}
+                                />
+                            )}
+                            {currentStep === 7 && (
+                                <DonePage 
+                                    formData={formData}
+                                    onRestart={() => {
+                                        setCurrentStep(0);
+                                        setFormData({
+                                            selectedProduct: '',
+                                            selectedIndustry: '',
+                                            urlStructure: '',
+                                            linkedKeywords: {},
+                                            seoKeywords: [],
+                                            generatedImages: [],
+                                            blogTitle: '',
+                                            finalContent: ''
+                                        });
+                                    }}
+                                />
+                            )}
+                        </div>
+                    </main>
+                </div>
+            );
+        }
+
+        // API Status Component
+        function ApiStatusIndicator({ isDarkMode }) {
+            const [apiStatus, setApiStatus] = useState(null);
+            const [showModal, setShowModal] = useState(false);
+            const [loading, setLoading] = useState(true);
+
+            useEffect(() => {
+                checkApiStatus();
+                // Check status every 60 seconds to avoid hitting API limits
+                const interval = setInterval(checkApiStatus, 60000);
+                return () => clearInterval(interval);
+            }, []);
+
+            const checkApiStatus = async () => {
+                try {
+                    const response = await fetch(`${API_BASE}/check-api-status`);
+                    const data = await response.json();
+                    if (data.success) {
+                        setApiStatus(data);
+                    }
+                } catch (error) {
+                    console.error('Error checking API status:', error);
+                    setApiStatus({
+                        overall_status: 'unavailable',
+                        api_keys: {}
+                    });
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const getStatusClass = () => {
+                if (loading) return 'api-status-loading';
+                if (!apiStatus) return 'api-status-unavailable';
+                return apiStatus.overall_status === 'available' ? 'api-status-available' : 'api-status-unavailable';
+            };
+
+            const getStatusText = () => {
+                if (loading) return 'Checking...';
+                if (!apiStatus) return 'API Keys';
+                return apiStatus.overall_status === 'available' ? 'API Keys' : 'API Issues';
+            };
+
+            const formatApiKeyName = (keyName) => {
+                return keyName.replace('_API_KEY', '').replace('_', ' ').toLowerCase()
+                    .split(' ')
+                    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                    .join(' ');
+            };
+
+            const refreshStatus = () => {
+                setLoading(true);
+                checkApiStatus();
+            };
+
+            return (
+                <>
+                    <button 
+                        className={`api-status-button ${getStatusClass()}`}
+                        onClick={() => setShowModal(true)}
+                        title="Click to view API status details"
+                    >
+                        <div className="status-indicator-dot"></div>
+                        <span>{getStatusText()}</span>
+                    </button>
+
+                    {showModal && (
+                        <div className="status-modal" onClick={() => setShowModal(false)}>
+                            <div className="status-modal-content" onClick={e => e.stopPropagation()}>
+                                <div className="flex items-center justify-between mb-4">
+                                    <h3 className="text-xl font-semibold">API Keys Status</h3>
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            onClick={refreshStatus}
+                                            className={`px-3 py-1 text-sm rounded-md border transition-colors ${
+                                                isDarkMode 
+                                                    ? 'border-gray-600 hover:bg-gray-700 text-gray-300' 
+                                                    : 'border-gray-300 hover:bg-gray-50 text-gray-600'
+                                            }`}
+                                            disabled={loading}
+                                        >
+                                            {loading ? '...' : '↻ Refresh'}
+                                        </button>
+                                        <button
+                                            onClick={() => setShowModal(false)}
+                                            className={`text-gray-500 hover:text-gray-700 text-2xl ${
+                                                isDarkMode ? 'hover:text-gray-300' : ''
+                                            }`}
+                                        >
+                                            ×
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {loading ? (
+                                    <div className="flex items-center justify-center py-8">
+                                        <div className="text-gray-500">Testing API connections...</div>
+                                    </div>
+                                ) : (
+                                    <div>
+                                        <div className="mb-6">
+                                            <div className={`flex items-center gap-3 p-3 rounded-lg ${
+                                                apiStatus?.overall_status === 'available' 
+                                                    ? 'bg-green-50 border border-green-200' 
+                                                    : 'bg-red-50 border border-red-200'
+                                            } ${
+                                                isDarkMode ? (
+                                                    apiStatus?.overall_status === 'available'
+                                                        ? 'bg-green-900 bg-opacity-20 border-green-800'
+                                                        : 'bg-red-900 bg-opacity-20 border-red-800'
+                                                ) : ''
+                                            }`}>
+                                                <div className={`w-3 h-3 rounded-full ${
+                                                    apiStatus?.overall_status === 'available' ? 'bg-green-500' : 'bg-red-500'
+                                                }`}></div>
+                                                <span className={`font-medium ${
+                                                    apiStatus?.overall_status === 'available' 
+                                                        ? 'text-green-800' 
+                                                        : 'text-red-800'
+                                                } ${
+                                                    isDarkMode ? (
+                                                        apiStatus?.overall_status === 'available'
+                                                            ? 'text-green-400'
+                                                            : 'text-red-400'
+                                                    ) : ''
+                                                }`}>
+                                                    Overall Status: {apiStatus?.overall_status === 'available' ? 'All APIs Connected' : 'Connection Issues Detected'}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div className="space-y-3">
+                                            {apiStatus?.api_keys && Object.entries(apiStatus.api_keys).map(([keyName, status]) => (
+                                                <div key={keyName} className={`p-3 rounded-lg border ${
+                                                    status.status === 'available' 
+                                                        ? 'bg-green-50 border-green-200' 
+                                                        : 'bg-red-50 border-red-200'
+                                                } ${
+                                                    isDarkMode ? (
+                                                        status.status === 'available'
+                                                            ? 'bg-green-900 bg-opacity-20 border-green-800'
+                                                            : 'bg-red-900 bg-opacity-20 border-red-800'
+                                                    ) : ''
+                                                }`}>
+                                                    <div className="flex items-center justify-between mb-1">
+                                                        <span className="font-medium">{formatApiKeyName(keyName)}</span>
+                                                        <span className={`status-badge ${
+                                                            status.status === 'available' ? 'status-available' : 'status-unavailable'
+                                                        }`}>
+                                                            {status.status}
+                                                        </span>
+                                                    </div>
+                                                    <p className={`text-sm ${
+                                                        isDarkMode ? 'text-gray-400' : 'text-gray-600'
+                                                    }`}>
+                                                        {status.message}
+                                                    </p>
+                                                    {status.error && status.status === 'unavailable' && (
+                                                        <p className={`text-xs mt-1 font-mono p-2 rounded ${
+                                                            isDarkMode 
+                                                                ? 'bg-red-900 bg-opacity-30 text-red-300' 
+                                                                : 'bg-red-100 text-red-700'
+                                                        }`}>
+                                                            {status.error}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        <div className={`mt-6 pt-4 border-t ${
+                                            isDarkMode ? 'border-gray-600' : 'border-gray-200'
+                                        }`}>
+                                            <div className="flex items-start gap-2">
+                                                <div className="text-blue-500 mt-0.5">ℹ️</div>
+                                                <div>
+                                                    <p className={`text-sm ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                                                        <strong>Need help?</strong> Configure your API keys in Settings to enable all features.
+                                                    </p>
+                                                    <p className={`text-xs mt-1 ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                                                        Status updates automatically every minute.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+                </>
+            );
+        }
+
+        // Settings Component
+        function Settings({ apiKeys, setApiKeys }) {
+            const [isOpen, setIsOpen] = useState(false);
+            const [saving, setSaving] = useState(false);
+            const [loading, setLoading] = useState(false);
+            const [message, setMessage] = useState('');
+            const [savedKeys, setSavedKeys] = useState({});
+
+            // Load saved settings when component mounts
+            useEffect(() => {
+                if (isOpen) {
+                    loadSavedSettings();
+                }
+            }, [isOpen]);
+
+            const loadSavedSettings = async () => {
+                setLoading(true);
+                try {
+                    const response = await fetch(`${API_BASE}/load-settings`);
+                    const data = await response.json();
+                    if (data.success) {
+                        setSavedKeys(data.has_keys);
+                    }
+                } catch (error) {
+                    console.error('Error loading settings:', error);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const handleKeyChange = (key, value) => {
+                setApiKeys(prev => ({
+                    ...prev,
+                    [key]: value
+                }));
+            };
+
+            const saveToServer = async () => {
+                setSaving(true);
+                setMessage('');
+                try {
+                    const response = await fetch(`${API_BASE}/save-settings`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            api_keys: apiKeys
+                        })
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        setMessage('✅ ' + data.message);
+                        setSavedKeys(prev => {
+                            const updated = { ...prev };
+                            data.updated_keys.forEach(key => {
+                                const frontendKey = key.toLowerCase().replace('_api_key', '');
+                                updated[frontendKey] = true;
+                            });
+                            return updated;
+                        });
+                    } else {
+                        setMessage('❌ ' + data.error);
+                    }
+                } catch (error) {
+                    console.error('Error saving settings:', error);
+                    setMessage('❌ Failed to save settings to server');
+                } finally {
+                    setSaving(false);
+                }
+            };
+
+            return (
+                <>
+                    <button
+                        onClick={() => setIsOpen(true)}
+                        className="btn-secondary"
+                    >
+                        ⚙️ Settings
+                    </button>
+
+                    {isOpen && (
+                        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                            <div className="card max-w-lg w-full mx-4 max-h-[90vh] overflow-y-auto">
+                                <div className="flex items-center justify-between mb-4">
+                                    <h3 className="text-lg font-semibold">API Settings</h3>
+                                    <button
+                                        onClick={() => setIsOpen(false)}
+                                        className="text-gray-500 hover:text-gray-700"
+                                    >
+                                        ✕
+                                    </button>
+                                </div>
+
+                                {loading && (
+                                    <div className="text-center mb-4">
+                                        <div className="loading mx-auto mb-2"></div>
+                                        <p className="text-sm text-gray-600">Loading settings...</p>
+                                    </div>
+                                )}
+
+                                <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900 rounded-lg">
+                                    <p className="text-sm text-blue-800 dark:text-blue-200">
+                                        💡 <strong>Note:</strong> Basic functionality works without API keys. 
+                                        Add your own keys for enhanced features and higher limits.
+                                    </p>
+                                </div>
+
+                                <div className="space-y-4">
+                                    {[
+                                        { key: 'perplexity', name: 'Perplexity API Key', desc: 'Optional: Enhanced industry suggestions' },
+                                        { key: 'anthropic', name: 'Anthropic API Key', desc: 'For content generation with Claude' },
+                                        { key: 'firecrawl', name: 'Firecrawl API Key', desc: 'For website content analysis' },
+                                        { key: 'deepai', name: 'DeepAI API Key', desc: 'For AI image generation' }
+                                    ].map(({ key, name, desc }) => (
+                                        <div key={key}>
+                                            <div className="flex items-center justify-between mb-1">
+                                                <label className="block text-sm font-medium">
+                                                    {name}
+                                                    {savedKeys[key] && <span className="ml-2 text-green-600">✅ Saved</span>}
+                                                </label>
+                                                {key === 'perplexity' && (
+                                                    <span className="text-xs text-gray-500 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
+                                                        Built-in available
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <input
+                                                type="password"
+                                                className="input-field"
+                                                value={apiKeys[key]}
+                                                onChange={(e) => handleKeyChange(key, e.target.value)}
+                                                placeholder={`Enter ${name}${key === 'perplexity' ? ' (optional)' : ''}`}
+                                            />
+                                            <p className="text-xs text-gray-500 mt-1">{desc}</p>
+                                        </div>
+                                    ))}
+
+                                    {message && (
+                                        <div className={`p-3 rounded-lg ${
+                                            message.startsWith('✅') 
+                                                ? 'bg-green-50 dark:bg-green-900 text-green-800 dark:text-green-200' 
+                                                : 'bg-red-50 dark:bg-red-900 text-red-800 dark:text-red-200'
+                                        }`}>
+                                            {message}
+                                        </div>
+                                    )}
+
+                                    <div className="flex justify-between pt-4 border-t">
+                                        <div className="text-xs text-gray-500">
+                                            <p>🔒 Keys are encrypted and stored locally</p>
+                                            <p>💾 Saved to .env file for persistence</p>
+                                        </div>
+                                        <div className="flex space-x-2">
+                                            <button
+                                                onClick={() => setIsOpen(false)}
+                                                className="btn-secondary"
+                                            >
+                                                Cancel
+                                            </button>
+                                            <button
+                                                onClick={saveToServer}
+                                                disabled={saving}
+                                                className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                                            >
+                                                {saving ? (
+                                                    <>
+                                                        <div className="loading mr-2"></div>
+                                                        Saving...
+                                                    </>
+                                                ) : (
+                                                    '💾 Save to Server'
+                                                )}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </>
+            );
+        }
+
+        // Modal Component for Keyword Statistics
+        function KeywordStatisticsModal({ isOpen, onClose, keyword, statistics, loading, error, warning }) {
+            if (!isOpen) return null;
+
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ width: '600px' }}>
+                        <div className="modal-header">
+                            <h2 className="text-xl font-bold">Keyword Statistics: {keyword}</h2>
+                            <button className="modal-close" onClick={onClose}>✕</button>
+                        </div>
+
+                        {warning && (
+                            <div className="warning-message">
+                                {warning}
+                            </div>
+                        )}
+
+                        {loading && (
+                            <div className="flex justify-center items-center py-8">
+                                <div className="loading mr-2"></div>
+                                <span>Fetching statistics...</span>
+                            </div>
+                        )}
+
+                        {error && (
+                            <div className="text-red-500 bg-red-50 dark:bg-red-900/20 p-4 rounded-lg">
+                                <strong>Error:</strong> {error}
+                            </div>
+                        )}
+
+                        {statistics && !loading && (
+                            <div>
+                                <div className="stats-grid">
+                                    <div className="stat-card">
+                                        <div className="stat-label">Search Volume</div>
+                                        <div className="stat-value">{statistics.search_volume?.toLocaleString() || 'N/A'}</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <div className="stat-label">Competition Index</div>
+                                        <div className="stat-value">{statistics.competition_index || 'N/A'}</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <div className="stat-label">Competition Level</div>
+                                        <div className="stat-value">{statistics.competition || 'N/A'}</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <div className="stat-label">CPC (USD)</div>
+                                        <div className="stat-value">${statistics.cpc?.toFixed(2) || 'N/A'}</div>
+                                    </div>
+                                </div>
+
+                                {statistics.monthly_searches && statistics.monthly_searches.length > 0 && (
+                                    <div className="mt-6">
+                                        <h3 className="text-lg font-semibold mb-3">Monthly Search Trends</h3>
+                                        <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+                                            <div className="space-y-2">
+                                                {statistics.monthly_searches.slice(-6).map((item, index) => (
+                                                    <div key={index} className="flex justify-between text-sm">
+                                                        <span>{new Date(item.year, item.month - 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</span>
+                                                        <span className="font-medium">{item.search_volume?.toLocaleString() || 'N/A'}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        <div className="mt-6 flex justify-end">
+                            <button onClick={onClose} className="btn-secondary">
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Product Selection Component
+        function ProductSelection({ formData, setFormData, onNext }) {
+            const [products, setProducts] = useState({});
+            const [loading, setLoading] = useState(true);
+            const [showManageModal, setShowManageModal] = useState(false);
+            const [productList, setProductList] = useState([]);
+            const [editingIndex, setEditingIndex] = useState(null);
+            const [formProduct, setFormProduct] = useState({ title: '', description: '' });
+            const [activeTab, setActiveTab] = useState('manage');
+
+            useEffect(() => {
+                fetchProducts();
+                loadProductList();
+            }, []);
+
+            const fetchProducts = async () => {
+                try {
+                    const response = await fetch(`${API_BASE}/products`);
+                    const data = await response.json();
+                    if (data.success) {
+                        setProducts(data.descriptions);
+                    }
+                } catch (error) {
+                    console.error('Error fetching products:', error);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const loadProductList = async () => {
+                try {
+                    const response = await fetch(`${API_BASE}/products/manage`);
+                    const data = await response.json();
+                    if (data.success) {
+                        setProductList(data.products);
+                    }
+                } catch (error) {
+                    console.error('Error loading product list:', error);
+                }
+            };
+
+            const selectProduct = (productName) => {
+                setFormData(prev => ({
+                    ...prev,
+                    selectedProduct: productName
+                }));
+            };
+
+            const openManageModal = () => {
+                setShowManageModal(true);
+                setEditingIndex(null);
+                setFormProduct({ title: '', description: '' });
+                loadProductList();
+            };
+
+            const startEdit = (index) => {
+                setEditingIndex(index);
+                setFormProduct({
+                    title: productList[index].title,
+                    description: productList[index].description
+                });
+            };
+
+            const saveProduct = async () => {
+                if (!formProduct.title.trim() || !formProduct.description.trim()) {
+                    alert('Please fill in both title and description');
+                    return;
+                }
+
+                try {
+                    const isEditing = editingIndex !== null;
+                    const isEditingDefault = typeof editingIndex === 'string' && editingIndex.startsWith('default-');
+                    
+                    if (isEditingDefault) {
+                        // For default products, we'll update the products object directly
+                        const originalName = editingIndex.replace('default-', '');
+                        
+                        // Create a new products object with the updated product
+                        const updatedProducts = { ...products };
+                        
+                        // If the name changed, we need to remove the old key and add the new one
+                        if (originalName !== formProduct.title.trim()) {
+                            delete updatedProducts[originalName];
+                        }
+                        
+                        updatedProducts[formProduct.title.trim()] = formProduct.description.trim();
+                        setProducts(updatedProducts);
+                        
+                        // Reset the form and close modal
+                        setEditingIndex(null);
+                        setFormProduct({ title: '', description: '' });
+                        setShowManageModal(false);
+                        alert('Default product updated successfully');
+                        return;
+                    } else {
+                        // Creating new or editing custom product - use existing API
+                        const endpoint = isEditing ? '/products/update' : '/products/create';
+                        
+                        console.log('Sending request to:', `${API_BASE}${endpoint}`);
+                        console.log('Request body:', {
+                            title: formProduct.title.trim(),
+                            description: formProduct.description.trim(),
+                            index: isEditing ? editingIndex : undefined
+                        });
+
+                        const response = await fetch(`${API_BASE}${endpoint}`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                title: formProduct.title.trim(),
+                                description: formProduct.description.trim(),
+                                index: isEditing ? editingIndex : undefined
+                            })
+                        });
+
+                        console.log('Response status:', response.status);
+                        const data = await response.json();
+                        console.log('Response data:', data);
+                        
+                        if (data.success) {
+                            await loadProductList();
+                            await fetchProducts();
+                            setEditingIndex(null);
+                            setFormProduct({ title: '', description: '' });
+                            alert(data.message || 'Product saved successfully');
+                        } else {
+                            console.error('Server error:', data.error);
+                            alert(data.error || 'Failed to save product');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error saving product:', error);
+                    alert('Error saving product');
+                }
+            };
+
+            const deleteProduct = async (index) => {
+                if (!confirm('Are you sure you want to delete this product?')) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`${API_BASE}/products/delete`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ index })
+                    });
+
+                    const data = await response.json();
+                    if (data.success) {
+                        await loadProductList();
+                        await fetchProducts();
+                        alert(data.message);
+                    } else {
+                        alert(data.error || 'Failed to delete product');
+                    }
+                } catch (error) {
+                    console.error('Error deleting product:', error);
+                    alert('Error deleting product');
+                }
+            };
+
+            const editDefaultProduct = (name, description) => {
+                setShowManageModal(true);
+                setActiveTab('manage');
+                setEditingIndex('default-' + name); // Use a special identifier for default products
+                setFormProduct({
+                    title: name,
+                    description: description
+                });
+            };
+
+            const deleteDefaultProduct = (name) => {
+                if (!confirm(`Are you sure you want to delete the product "${name}"?`)) {
+                    return;
+                }
+
+                try {
+                    // Create a new products object without the deleted product
+                    const updatedProducts = { ...products };
+                    delete updatedProducts[name];
+                    setProducts(updatedProducts);
+                    
+                    alert('Product deleted successfully');
+                } catch (error) {
+                    console.error('Error deleting default product:', error);
+                    alert('Error deleting product');
+                }
+            };
+
+            const launchProduct = async (productTitle) => {
+                try {
+                    const response = await fetch(`${API_BASE}/products/launch`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ 
+                            productTitle: productTitle,
+                            launcherPath: '/Volumes/Macintosh HD/Users/admin/Documents/PAGES/Blogs, GUI/Landing page Automation/🚀 Start App.command'
+                        })
+                    });
+
+                    const data = await response.json();
+                    if (data.success) {
+                        alert(`Launching ${productTitle}...\n${data.message}`);
+                    } else {
+                        alert(data.error || 'Failed to launch product');
+                    }
+                } catch (error) {
+                    console.error('Error launching product:', error);
+                    alert('Error launching product');
+                }
+            };
+
+            if (loading) {
+                return (
+                    <div className="card text-center">
+                        <div className="loading mx-auto mb-4"></div>
+                        <p>Loading products...</p>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="card">
+                    <div style={{position: 'relative'}}>
+                        <h2 className="text-2xl font-bold mb-6 text-center">Select Your Uptivity Product</h2>
+                        
+                        <button
+                            onClick={openManageModal}
+                            style={{
+                                position: 'absolute',
+                                top: '0',
+                                right: '0',
+                                background: 'var(--primary)',
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: '0.5rem',
+                                padding: '0.5rem 1rem',
+                                fontSize: '0.875rem',
+                                cursor: 'pointer',
+                                boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                                transition: 'all 0.2s'
+                            }}
+                            onMouseOver={(e) => e.target.style.transform = 'scale(1.05)'}
+                            onMouseOut={(e) => e.target.style.transform = 'scale(1)'}
+                        >
+                            Manage Products
+                        </button>
+                    </div>
+                    
+                    <div className="product-grid">
+                        {Object.entries(products).map(([name, description]) => (
+                            <div
+                                key={name}
+                                className={`product-card ${formData.selectedProduct === name ? 'selected' : ''}`}
+                                style={{position: 'relative'}}
+                                onClick={() => selectProduct(name)}
+                            >
+                                <div style={{
+                                    position: 'absolute',
+                                    top: '0.5rem',
+                                    right: '0.5rem',
+                                    display: 'flex',
+                                    gap: '0.25rem',
+                                    zIndex: 10
+                                }}>
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            editDefaultProduct(name, description);
+                                        }}
+                                        style={{
+                                            background: 'rgba(46, 163, 242, 0.1)',
+                                            border: '1px solid var(--primary)',
+                                            color: 'var(--primary)',
+                                            borderRadius: '0.25rem',
+                                            padding: '0.25rem 0.5rem',
+                                            fontSize: '0.75rem',
+                                            cursor: 'pointer',
+                                            transition: 'all 0.2s'
+                                        }}
+                                        onMouseOver={(e) => {
+                                            e.target.style.background = 'var(--primary)';
+                                            e.target.style.color = 'white';
+                                        }}
+                                        onMouseOut={(e) => {
+                                            e.target.style.background = 'rgba(46, 163, 242, 0.1)';
+                                            e.target.style.color = 'var(--primary)';
+                                        }}
+                                    >
+                                        ✏️
+                                    </button>
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            deleteDefaultProduct(name);
+                                        }}
+                                        style={{
+                                            background: 'rgba(220, 38, 38, 0.1)',
+                                            border: '1px solid #dc2626',
+                                            color: '#dc2626',
+                                            borderRadius: '0.25rem',
+                                            padding: '0.25rem 0.5rem',
+                                            fontSize: '0.75rem',
+                                            cursor: 'pointer',
+                                            transition: 'all 0.2s'
+                                        }}
+                                        onMouseOver={(e) => {
+                                            e.target.style.background = '#dc2626';
+                                            e.target.style.color = 'white';
+                                        }}
+                                        onMouseOut={(e) => {
+                                            e.target.style.background = 'rgba(220, 38, 38, 0.1)';
+                                            e.target.style.color = '#dc2626';
+                                        }}
+                                    >
+                                        🗑️
+                                    </button>
+                                </div>
+                                <h3 className="text-lg font-semibold mb-2" style={{color: 'var(--primary)', paddingRight: '4rem'}}>
+                                    {name}
+                                </h3>
+                                <p className="text-gray-600 dark:text-gray-300 text-sm">
+                                    {description}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="flex justify-end mt-8">
+                        <button
+                            onClick={onNext}
+                            disabled={!formData.selectedProduct}
+                            className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            Next: Select Industry →
+                        </button>
+                    </div>
+
+                    {showManageModal && (
+                        <div style={{
+                            position: 'fixed',
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            background: 'rgba(0,0,0,0.5)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            zIndex: 1000
+                        }}>
+                            <div style={{
+                                background: 'white',
+                                borderRadius: '1rem',
+                                padding: '2rem',
+                                width: '95%',
+                                maxWidth: '800px',
+                                maxHeight: '80vh',
+                                overflow: 'auto',
+                                boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)',
+                                position: 'relative'
+                            }}>
+                                <button
+                                    onClick={() => setShowManageModal(false)}
+                                    style={{
+                                        position: 'absolute',
+                                        top: '1rem',
+                                        right: '1rem',
+                                        background: 'none',
+                                        border: 'none',
+                                        fontSize: '1.5rem',
+                                        cursor: 'pointer',
+                                        color: '#666'
+                                    }}
+                                >
+                                    ×
+                                </button>
+
+                                <h3 style={{
+                                    fontSize: '1.5rem',
+                                    fontWeight: 'bold',
+                                    marginBottom: '1rem',
+                                    color: 'var(--primary)'
+                                }}>
+                                    Product Management
+                                </h3>
+
+                                {/* Tab Navigation */}
+                                <div style={{
+                                    display: 'flex',
+                                    borderBottom: '2px solid #e5e7eb',
+                                    marginBottom: '1.5rem'
+                                }}>
+                                    <button
+                                        onClick={() => setActiveTab('manage')}
+                                        style={{
+                                            padding: '0.75rem 1.5rem',
+                                            border: 'none',
+                                            background: 'none',
+                                            cursor: 'pointer',
+                                            borderBottom: activeTab === 'manage' ? '2px solid var(--primary)' : '2px solid transparent',
+                                            color: activeTab === 'manage' ? 'var(--primary)' : '#666',
+                                            fontWeight: activeTab === 'manage' ? '600' : '400',
+                                            fontSize: '1rem'
+                                        }}
+                                    >
+                                        Manage Products
+                                    </button>
+                                    <button
+                                        onClick={() => setActiveTab('launch')}
+                                        style={{
+                                            padding: '0.75rem 1.5rem',
+                                            border: 'none',
+                                            background: 'none',
+                                            cursor: 'pointer',
+                                            borderBottom: activeTab === 'launch' ? '2px solid var(--primary)' : '2px solid transparent',
+                                            color: activeTab === 'launch' ? 'var(--primary)' : '#666',
+                                            fontWeight: activeTab === 'launch' ? '600' : '400',
+                                            fontSize: '1rem'
+                                        }}
+                                    >
+                                        🚀 Launch Products
+                                    </button>
+                                </div>
+
+                                {/* Tab Content */}
+                                {activeTab === 'manage' && (
+                                    <div style={{
+                                        display: 'grid',
+                                        gridTemplateColumns: '1fr 1fr',
+                                        gap: '2rem',
+                                        alignItems: 'start'
+                                    }}>
+                                    {/* Form Section */}
+                                    <div>
+                                        <h4 style={{fontSize: '1.2rem', fontWeight: '600', marginBottom: '1rem', color: '#374151'}}>
+                                            {editingIndex !== null 
+                                                ? (typeof editingIndex === 'string' && editingIndex.startsWith('default-') 
+                                                    ? 'Edit Default Product' 
+                                                    : 'Edit Product')
+                                                : 'Add New Product'}
+                                        </h4>
+                                        
+                                        <div style={{marginBottom: '1rem'}}>
+                                            <label style={{
+                                                display: 'block',
+                                                fontSize: '0.875rem',
+                                                fontWeight: '600',
+                                                color: '#374151',
+                                                marginBottom: '0.5rem'
+                                            }}>
+                                                Product Title
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={formProduct.title}
+                                                onChange={(e) => setFormProduct(prev => ({...prev, title: e.target.value}))}
+                                                style={{
+                                                    width: '100%',
+                                                    padding: '0.75rem',
+                                                    border: '2px solid #e5e7eb',
+                                                    borderRadius: '0.5rem',
+                                                    fontSize: '1rem'
+                                                }}
+                                                placeholder="Enter product title"
+                                            />
+                                        </div>
+
+                                        <div style={{marginBottom: '1.5rem'}}>
+                                            <label style={{
+                                                display: 'block',
+                                                fontSize: '0.875rem',
+                                                fontWeight: '600',
+                                                color: '#374151',
+                                                marginBottom: '0.5rem'
+                                            }}>
+                                                Product Description
+                                            </label>
+                                            <textarea
+                                                value={formProduct.description}
+                                                onChange={(e) => setFormProduct(prev => ({...prev, description: e.target.value}))}
+                                                rows="4"
+                                                style={{
+                                                    width: '100%',
+                                                    padding: '0.75rem',
+                                                    border: '2px solid #e5e7eb',
+                                                    borderRadius: '0.5rem',
+                                                    fontSize: '1rem',
+                                                    resize: 'vertical'
+                                                }}
+                                                placeholder="Enter detailed product description"
+                                            />
+                                        </div>
+
+                                        <div style={{display: 'flex', gap: '0.5rem'}}>
+                                            <button
+                                                onClick={saveProduct}
+                                                style={{
+                                                    padding: '0.75rem 1.5rem',
+                                                    background: 'var(--primary)',
+                                                    color: 'white',
+                                                    border: 'none',
+                                                    borderRadius: '0.5rem',
+                                                    cursor: 'pointer',
+                                                    fontSize: '0.875rem'
+                                                }}
+                                            >
+                                                {editingIndex !== null 
+                                                    ? (typeof editingIndex === 'string' && editingIndex.startsWith('default-') 
+                                                        ? 'Update Default Product' 
+                                                        : 'Update Product')
+                                                    : 'Add Product'}
+                                            </button>
+                                            {editingIndex !== null && (
+                                                <button
+                                                    onClick={() => {
+                                                        setEditingIndex(null);
+                                                        setFormProduct({ title: '', description: '' });
+                                                    }}
+                                                    style={{
+                                                        padding: '0.75rem 1rem',
+                                                        border: '2px solid #e5e7eb',
+                                                        borderRadius: '0.5rem',
+                                                        background: 'white',
+                                                        cursor: 'pointer',
+                                                        fontSize: '0.875rem'
+                                                    }}
+                                                >
+                                                    Cancel Edit
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {/* Products List Section */}
+                                    <div>
+                                        <h4 style={{fontSize: '1.2rem', fontWeight: '600', marginBottom: '1rem', color: '#374151'}}>
+                                            Existing Products
+                                        </h4>
+                                        <div style={{maxHeight: '400px', overflow: 'auto'}}>
+                                            {productList.map((product, index) => (
+                                                <div key={index} style={{
+                                                    border: '1px solid #e5e7eb',
+                                                    borderRadius: '0.5rem',
+                                                    padding: '1rem',
+                                                    marginBottom: '0.5rem',
+                                                    background: editingIndex === index ? '#f0f9ff' : 'white'
+                                                }}>
+                                                    <h5 style={{fontWeight: '600', marginBottom: '0.5rem', color: 'var(--primary)'}}>
+                                                        {product.title}
+                                                    </h5>
+                                                    <p style={{fontSize: '0.875rem', color: '#666', marginBottom: '0.75rem'}}>
+                                                        {product.description.length > 100 
+                                                            ? product.description.substring(0, 100) + '...' 
+                                                            : product.description}
+                                                    </p>
+                                                    <div style={{display: 'flex', gap: '0.5rem'}}>
+                                                        <button
+                                                            onClick={() => startEdit(index)}
+                                                            style={{
+                                                                padding: '0.25rem 0.75rem',
+                                                                border: '1px solid var(--primary)',
+                                                                background: 'white',
+                                                                color: 'var(--primary)',
+                                                                borderRadius: '0.25rem',
+                                                                fontSize: '0.75rem',
+                                                                cursor: 'pointer'
+                                                            }}
+                                                        >
+                                                            Edit
+                                                        </button>
+                                                        <button
+                                                            onClick={() => deleteProduct(index)}
+                                                            style={{
+                                                                padding: '0.25rem 0.75rem',
+                                                                border: '1px solid #dc2626',
+                                                                background: 'white',
+                                                                color: '#dc2626',
+                                                                borderRadius: '0.25rem',
+                                                                fontSize: '0.75rem',
+                                                                cursor: 'pointer'
+                                                            }}
+                                                        >
+                                                            Delete
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                            {productList.length === 0 && (
+                                                <p style={{textAlign: 'center', color: '#666', fontStyle: 'italic'}}>
+                                                    No custom products yet. Add one using the form on the left.
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                                )}
+
+                                {/* Launch Tab Content */}
+                                {activeTab === 'launch' && (
+                                    <div>
+                                        <h4 style={{fontSize: '1.2rem', fontWeight: '600', marginBottom: '1rem', color: '#374151'}}>
+                                            Launch Product Applications
+                                        </h4>
+                                        <p style={{color: '#666', marginBottom: '1.5rem', fontSize: '0.875rem'}}>
+                                            Click on any product below to launch its dedicated application using the Landing Page Automation system.
+                                        </p>
+                                        
+                                        {/* All Products (Default + Custom) */}
+                                        <div style={{
+                                            display: 'grid',
+                                            gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+                                            gap: '1rem',
+                                            maxHeight: '400px',
+                                            overflow: 'auto'
+                                        }}>
+                                            {Object.entries(products).map(([name, description]) => (
+                                                <div key={name} style={{
+                                                    border: '2px solid #e5e7eb',
+                                                    borderRadius: '0.75rem',
+                                                    padding: '1.5rem',
+                                                    background: 'white',
+                                                    transition: 'all 0.2s',
+                                                    cursor: 'pointer'
+                                                }}
+                                                onMouseOver={(e) => {
+                                                    e.target.style.borderColor = 'var(--primary)';
+                                                    e.target.style.boxShadow = '0 4px 12px rgba(46, 163, 242, 0.15)';
+                                                }}
+                                                onMouseOut={(e) => {
+                                                    e.target.style.borderColor = '#e5e7eb';
+                                                    e.target.style.boxShadow = 'none';
+                                                }}
+                                                onClick={() => launchProduct(name)}
+                                                >
+                                                    <div style={{display: 'flex', alignItems: 'center', marginBottom: '1rem'}}>
+                                                        <div style={{
+                                                            width: '3rem',
+                                                            height: '3rem',
+                                                            borderRadius: '0.5rem',
+                                                            background: 'var(--primary)',
+                                                            display: 'flex',
+                                                            alignItems: 'center',
+                                                            justifyContent: 'center',
+                                                            marginRight: '1rem',
+                                                            fontSize: '1.5rem'
+                                                        }}>
+                                                            🚀
+                                                        </div>
+                                                        <div>
+                                                            <h5 style={{fontWeight: '600', color: 'var(--primary)', fontSize: '1.1rem', margin: 0}}>
+                                                                {name}
+                                                            </h5>
+                                                            <p style={{fontSize: '0.75rem', color: '#666', margin: '0.25rem 0 0 0'}}>
+                                                                Click to launch
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <p style={{fontSize: '0.875rem', color: '#666', lineHeight: '1.4', margin: 0}}>
+                                                        {description.length > 120 
+                                                            ? description.substring(0, 120) + '...' 
+                                                            : description}
+                                                    </p>
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        {Object.keys(products).length === 0 && (
+                                            <div style={{
+                                                textAlign: 'center',
+                                                padding: '3rem',
+                                                color: '#666',
+                                                fontStyle: 'italic'
+                                            }}>
+                                                <div style={{fontSize: '3rem', marginBottom: '1rem'}}>📦</div>
+                                                <p>No products available to launch.</p>
+                                                <p>Add products in the "Manage Products" tab first.</p>
+                                            </div>
+                                        )}
+                                        
+                                        <div style={{
+                                            marginTop: '1.5rem',
+                                            padding: '1rem',
+                                            background: '#f8fafc',
+                                            borderRadius: '0.5rem',
+                                            border: '1px solid #e2e8f0'
+                                        }}>
+                                            <h6 style={{margin: '0 0 0.5rem 0', color: '#374151', fontSize: '0.875rem', fontWeight: '600'}}>
+                                                🔧 Launcher Information
+                                            </h6>
+                                            <p style={{margin: 0, fontSize: '0.75rem', color: '#666', lineHeight: '1.4'}}>
+                                                Products will be launched using: <br/>
+                                                <code style={{background: '#e2e8f0', padding: '0.125rem 0.25rem', borderRadius: '0.25rem'}}>
+                                                    /Volumes/Macintosh HD/Users/admin/Documents/PAGES/Blogs, GUI/Landing page Automation/🚀 Start App.command
+                                                </code>
+                                            </p>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // Industry Selection Component
+        function IndustrySelection({ formData, setFormData, onNext, onPrev, apiKeys }) {
+            const [industries, setIndustries] = useState('');
+            const [industriesList, setIndustriesList] = useState([]);
+            const [loading, setLoading] = useState(false);
+            const [customIndustry, setCustomIndustry] = useState('');
+            const [error, setError] = useState('');
+
+            const generateIndustries = async () => {
+                if (!formData.selectedProduct) return;
+
+                setLoading(true);
+                setError('');
+                try {
+                    // Prepare request body - include API key only if provided
+                    const requestBody = {
+                        product: formData.selectedProduct
+                    };
+                    
+                    // Add API key if user provided one (optional enhancement)
+                    if (apiKeys.perplexity) {
+                        requestBody.api_key = apiKeys.perplexity;
+                    }
+
+                    const response = await fetch(`${API_BASE}/industries`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(requestBody)
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        setIndustries(data.industries);
+                        setIndustriesList(data.industries_list || []);
+                    } else {
+                        setError(data.error || 'Failed to generate industries');
+                    }
+                } catch (error) {
+                    console.error('Error generating industries:', error);
+                    setError('Failed to connect to the API. Please check your connection.');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const handleNext = () => {
+                const selectedIndustry = customIndustry || industries;
+                setFormData(prev => ({
+                    ...prev,
+                    selectedIndustry: selectedIndustry
+                }));
+                onNext();
+            };
+
+            return (
+                <div className="card">
+                    <h2 className="text-2xl font-bold mb-6 text-center">Select Your Industry</h2>
+                    
+                    <div className="text-center mb-6">
+                        <button
+                            onClick={generateIndustries}
+                            disabled={loading}
+                            className="btn-primary"
+                        >
+                            {loading ? (
+                                <>
+                                    <div className="loading mr-2"></div>
+                                    Generating Industries...
+                                </>
+                            ) : (
+                                'Generate Industry Suggestions'
+                            )}
+                        </button>
+                    </div>
+
+                    {error && (
+                        <div className="mb-6">
+                            <div className="bg-red-50 dark:bg-red-900 p-4 rounded-lg">
+                                <p className="text-red-800 dark:text-red-200">❌ {error}</p>
+                            </div>
+                        </div>
+                    )}
+
+                    {industriesList.length > 0 && (
+                        <div className="mb-6">
+                            <h3 className="text-lg font-semibold mb-3">Select from Suggested Industries:</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                {industriesList.map((industry, index) => (
+                                    <button
+                                        key={index}
+                                        onClick={() => setCustomIndustry(industry)}
+                                        className={`p-3 text-left rounded-lg border-2 transition-all ${
+                                            customIndustry === industry 
+                                                ? 'border-blue-500 bg-blue-50 dark:bg-blue-900' 
+                                                : 'border-gray-200 hover:border-blue-300 bg-white dark:bg-gray-800'
+                                        }`}
+                                    >
+                                        {industry}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {industries && industriesList.length === 0 && (
+                        <div className="mb-6">
+                            <h3 className="text-lg font-semibold mb-3">Suggested Industries:</h3>
+                            <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+                                <pre className="whitespace-pre-wrap text-sm">{industries}</pre>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="mb-6">
+                        <label className="block text-sm font-medium mb-2">
+                            Choose Your Industry:
+                        </label>
+                        <input
+                            type="text"
+                            className="input-field"
+                            value={customIndustry}
+                            onChange={(e) => setCustomIndustry(e.target.value)}
+                            placeholder="Enter your chosen industry or select from suggestions above"
+                        />
+                    </div>
+
+                    <div className="flex justify-between">
+                        <button onClick={onPrev} className="btn-secondary">
+                            ← Previous
+                        </button>
+                        <button
+                            onClick={handleNext}
+                            disabled={!customIndustry && !industries}
+                            className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            Next: URL Structure →
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        // URL Structure Input Component
+        function URLStructureInput({ formData, setFormData, onNext, onPrev }) {
+            const [url, setUrl] = useState('');
+            const [scrapedData, setScrapedData] = useState(null);
+            const [loading, setLoading] = useState(false);
+            const [error, setError] = useState(null);
+            const [storageInfo, setStorageInfo] = useState(null);
+
+            const scrapeUrl = async () => {
+                if (!url) return;
+
+                setLoading(true);
+                setError(null);
+                try {
+                    const response = await fetch(`${API_BASE}/scrape-url`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ url })
+                    });
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        setScrapedData(data.data);
+                        setStorageInfo(data.storage_info);
+                        setFormData(prev => ({
+                            ...prev,
+                            urlStructure: url,
+                            scrapedData: data.data,
+                            storageInfo: data.storage_info
+                        }));
+                    } else {
+                        setError(data.error || 'Failed to scrape URL');
+                    }
+                } catch (error) {
+                    console.error('Error scraping URL:', error);
+                    setError('Network error: Unable to connect to server');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className="card">
+                    <h2 className="text-2xl font-bold mb-6 text-center">URL Structure Input</h2>
+                    
+                    <div className="mb-6">
+                        <label className="block text-sm font-medium mb-2">
+                            Enter a website URL to analyze:
+                        </label>
+                        <div className="flex gap-2">
+                            <input
+                                type="url"
+                                className="input-field flex-1"
+                                value={url}
+                                onChange={(e) => setUrl(e.target.value)}
+                                placeholder="https://example.com"
+                            />
+                            <button
+                                onClick={scrapeUrl}
+                                disabled={loading || !url}
+                                className="btn-primary"
+                            >
+                                {loading ? <div className="loading"></div> : 'Analyze'}
+                            </button>
+                        </div>
+                    </div>
+
+                    {error && (
+                        <div className="mb-6">
+                            <div className="bg-red-50 dark:bg-red-900 p-4 rounded-lg">
+                                <p className="text-red-800 dark:text-red-200">
+                                    ❌ Error: {error}
+                                </p>
+                            </div>
+                        </div>
+                    )}
+
+                    {scrapedData && (
+                        <div className="mb-6">
+                            <h3 className="text-lg font-semibold mb-3">Analysis Complete!</h3>
+                            <div className="bg-green-50 dark:bg-green-900 p-4 rounded-lg">
+                                <p className="text-green-800 dark:text-green-200 mb-2">
+                                    ✅ Successfully analyzed the website content
+                                </p>
+                                {storageInfo && (
+                                    <div className="text-green-700 dark:text-green-300 text-sm">
+                                        📁 Stored in: {storageInfo.filename}<br />
+                                        🕐 Scraped at: {new Date(storageInfo.stored_at).toLocaleString()}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="flex justify-between">
+                        <button onClick={onPrev} className="btn-secondary">
+                            ← Previous
+                        </button>
+                        <button
+                            onClick={onNext}
+                            disabled={!scrapedData}
+                            className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            Next: Linked Keywords →
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        // Linked Keywords Component
+        function LinkedKeywords({ formData, setFormData, onNext, onPrev }) {
+            const [keyword, setKeyword] = useState('');
+            const [link, setLink] = useState('');
+            const [keywords, setKeywords] = useState({});
+            const [modalOpen, setModalOpen] = useState(false);
+            const [selectedKeyword, setSelectedKeyword] = useState('');
+            const [statistics, setStatistics] = useState(null);
+            const [statsLoading, setStatsLoading] = useState(false);
+            const [statsError, setStatsError] = useState('');
+            const [statsWarning, setStatsWarning] = useState('');
+
+            useEffect(() => {
+                setKeywords(formData.linkedKeywords || {});
+            }, [formData.linkedKeywords]);
+
+            const addKeyword = () => {
+                if (keyword && link) {
+                    const newKeywords = { ...keywords, [keyword]: link };
+                    setKeywords(newKeywords);
+                    setFormData(prev => ({
+                        ...prev,
+                        linkedKeywords: newKeywords
+                    }));
+                    setKeyword('');
+                    setLink('');
+                }
+            };
+
+            const removeKeyword = (keyToRemove) => {
+                const newKeywords = { ...keywords };
+                delete newKeywords[keyToRemove];
+                setKeywords(newKeywords);
+                setFormData(prev => ({
+                    ...prev,
+                    linkedKeywords: newKeywords
+                }));
+            };
+
+            const fetchStatistics = async (keywordToCheck) => {
+                setSelectedKeyword(keywordToCheck);
+                setStatsLoading(true);
+                setStatsError('');
+                setStatsWarning('');
+                setStatistics(null);
+                setModalOpen(true);
+
+                try {
+                    const response = await fetch(`${API_BASE}/keyword-statistics`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            keywords: [keywordToCheck]
+                        })
+                    });
+
+                    const data = await response.json();
+                    
+                    if (data.success && data.statistics && data.statistics.length > 0) {
+                        setStatistics(data.statistics[0]);
+                        if (data.warning) {
+                            setStatsWarning(data.warning);
+                        }
+                    } else {
+                        setStatsError(data.error || 'No statistics available for this keyword');
+                    }
+                } catch (error) {
+                    setStatsError('Failed to fetch statistics: ' + error.message);
+                } finally {
+                    setStatsLoading(false);
+                }
+            };
+
+            return (
+                <div className="card">
+                    <h2 className="text-2xl font-bold mb-6 text-center">Linked Keywords</h2>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label className="block text-sm font-medium mb-2">Keyword:</label>
+                            <input
+                                type="text"
+                                className="input-field"
+                                value={keyword}
+                                onChange={(e) => setKeyword(e.target.value)}
+                                placeholder="Enter keyword"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium mb-2">Link URL:</label>
+                            <input
+                                type="url"
+                                className="input-field"
+                                value={link}
+                                onChange={(e) => setLink(e.target.value)}
+                                placeholder="https://example.com"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="mb-6">
+                        <button
+                            onClick={addKeyword}
+                            disabled={!keyword || !link}
+                            className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            Add Keyword Link
+                        </button>
+                    </div>
+
+                    {Object.keys(keywords).length > 0 && (
+                        <div className="mb-6">
+                            <h3 className="text-lg font-semibold mb-3">Current Linked Keywords:</h3>
+                            <div className="space-y-2">
+                                {Object.entries(keywords).map(([kw, url]) => (
+                                    <div key={kw} className="flex items-center justify-between bg-gray-50 dark:bg-gray-800 p-3 rounded-lg">
+                                        <div className="flex-1">
+                                            <strong>{kw}</strong> → <a href={url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">{url}</a>
+                                        </div>
+                                        <div className="flex items-center gap-2 ml-4">
+                                            <button
+                                                onClick={() => fetchStatistics(kw)}
+                                                className="btn-icon"
+                                                title="View Statistics"
+                                            >
+                                                📊 Statistics
+                                            </button>
+                                            <button
+                                                onClick={() => removeKeyword(kw)}
+                                                className="text-red-500 hover:text-red-700"
+                                            >
+                                                ✕
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="flex justify-between">
+                        <button onClick={onPrev} className="btn-secondary">
+                            ← Previous
+                        </button>
+                        <button onClick={onNext} className="btn-primary">
+                            Next: SEO Keywords →
+                        </button>
+                    </div>
+
+                    <KeywordStatisticsModal
+                        isOpen={modalOpen}
+                        onClose={() => setModalOpen(false)}
+                        keyword={selectedKeyword}
+                        statistics={statistics}
+                        loading={statsLoading}
+                        error={statsError}
+                        warning={statsWarning}
+                    />
+                </div>
+            );
+        }
+
+        // SEO Keywords Component
+        function SEOKeywords({ formData, setFormData, onNext, onPrev }) {
+            const [keywords, setKeywords] = useState([]);
+            const [selectedKeywords, setSelectedKeywords] = useState([]);
+            const [loading, setLoading] = useState(false);
+            const [modalOpen, setModalOpen] = useState(false);
+            const [selectedKeyword, setSelectedKeyword] = useState('');
+            const [statistics, setStatistics] = useState(null);
+            const [statsLoading, setStatsLoading] = useState(false);
+            const [statsError, setStatsError] = useState('');
+            const [statsWarning, setStatsWarning] = useState('');
+
+            const generateKeywords = async () => {
+                if (!formData.selectedProduct || !formData.selectedIndustry) return;
+
+                setLoading(true);
+                try {
+                    const response = await fetch(`${API_BASE}/keywords`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            product: formData.selectedProduct,
+                            industry: formData.selectedIndustry
+                        })
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        setKeywords(data.keywords);
+                        setSelectedKeywords(data.keywords); // Select all by default
+                    }
+                } catch (error) {
+                    console.error('Error generating keywords:', error);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const toggleKeyword = (keyword) => {
+                if (selectedKeywords.includes(keyword)) {
+                    setSelectedKeywords(selectedKeywords.filter(k => k !== keyword));
+                } else {
+                    setSelectedKeywords([...selectedKeywords, keyword]);
+                }
+            };
+
+            const fetchStatistics = async (keywordToCheck) => {
+                setSelectedKeyword(keywordToCheck);
+                setStatsLoading(true);
+                setStatsError('');
+                setStatsWarning('');
+                setStatistics(null);
+                setModalOpen(true);
+
+                try {
+                    const response = await fetch(`${API_BASE}/keyword-statistics`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            keywords: [keywordToCheck]
+                        })
+                    });
+
+                    const data = await response.json();
+                    
+                    if (data.success && data.statistics && data.statistics.length > 0) {
+                        setStatistics(data.statistics[0]);
+                        if (data.warning) {
+                            setStatsWarning(data.warning);
+                        }
+                    } else {
+                        setStatsError(data.error || 'No statistics available for this keyword');
+                    }
+                } catch (error) {
+                    setStatsError('Failed to fetch statistics: ' + error.message);
+                } finally {
+                    setStatsLoading(false);
+                }
+            };
+
+            const handleNext = () => {
+                setFormData(prev => ({
+                    ...prev,
+                    seoKeywords: selectedKeywords
+                }));
+                onNext();
+            };
+
+            return (
+                <div className="card">
+                    <h2 className="text-2xl font-bold mb-6 text-center">SEO Keywords</h2>
+                    
+                    <div className="text-center mb-6">
+                        <button
+                            onClick={generateKeywords}
+                            disabled={loading}
+                            className="btn-primary"
+                        >
+                            {loading ? (
+                                <>
+                                    <div className="loading mr-2"></div>
+                                    Generating Keywords...
+                                </>
+                            ) : (
+                                'Generate SEO Keywords'
+                            )}
+                        </button>
+                    </div>
+
+                    {keywords.length > 0 && (
+                        <div className="mb-6">
+                            <h3 className="text-lg font-semibold mb-3">Select Keywords to Include:</h3>
+                            <div className="space-y-2">
+                                {keywords.map((keyword, index) => (
+                                    <div key={index} className="flex items-center justify-between bg-gray-50 dark:bg-gray-800 p-3 rounded-lg">
+                                        <label className="flex items-center space-x-2 flex-1 cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                checked={selectedKeywords.includes(keyword)}
+                                                onChange={() => toggleKeyword(keyword)}
+                                                className="rounded"
+                                            />
+                                            <span>{keyword}</span>
+                                        </label>
+                                        <button
+                                            onClick={() => fetchStatistics(keyword)}
+                                            className="btn-icon ml-2"
+                                            title="View Statistics"
+                                        >
+                                            📊 Statistics
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="flex justify-between">
+                        <button onClick={onPrev} className="btn-secondary">
+                            ← Previous
+                        </button>
+                        <button
+                            onClick={handleNext}
+                            disabled={selectedKeywords.length === 0}
+                            className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            Next: Image Generation →
+                        </button>
+                    </div>
+
+                    <KeywordStatisticsModal
+                        isOpen={modalOpen}
+                        onClose={() => setModalOpen(false)}
+                        keyword={selectedKeyword}
+                        statistics={statistics}
+                        loading={statsLoading}
+                        error={statsError}
+                        warning={statsWarning}
+                    />
+                </div>
+            );
+        }
+
+        // Image Generation Component
+        function ImageGeneration({ formData, setFormData, onNext, onPrev }) {
+            const [prompt, setPrompt] = useState('');
+            const [generatedImage, setGeneratedImage] = useState(null);
+            const [loading, setLoading] = useState(false);
+
+            useEffect(() => {
+                // Set default prompt
+                setPrompt(`Create a professional blog header image related to ${formData.selectedProduct} and ${formData.selectedIndustry}`);
+            }, [formData.selectedProduct, formData.selectedIndustry]);
+
+            const generateImage = async () => {
+                if (!prompt) return;
+
+                setLoading(true);
+                try {
+                    const response = await fetch(`${API_BASE}/generate-image`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ prompt })
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        setGeneratedImage(data);
+                        setFormData(prev => ({
+                            ...prev,
+                            generatedImages: [...prev.generatedImages, data]
+                        }));
+                    }
+                } catch (error) {
+                    console.error('Error generating image:', error);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className="card">
+                    <h2 className="text-2xl font-bold mb-6 text-center">Image Generation</h2>
+                    
+                    <div className="mb-6">
+                        <label className="block text-sm font-medium mb-2">
+                            Image Prompt:
+                        </label>
+                        <textarea
+                            className="input-field h-24"
+                            value={prompt}
+                            onChange={(e) => setPrompt(e.target.value)}
+                            placeholder="Describe the image you want to generate"
+                        />
+                    </div>
+
+                    <div className="text-center mb-6">
+                        <button
+                            onClick={generateImage}
+                            disabled={loading || !prompt}
+                            className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {loading ? (
+                                <>
+                                    <div className="loading mr-2"></div>
+                                    Generating Image...
+                                </>
+                            ) : (
+                                'Generate Image'
+                            )}
+                        </button>
+                    </div>
+
+                    {generatedImage && (
+                        <div className="mb-6 text-center">
+                            <h3 className="text-lg font-semibold mb-3">Generated Image:</h3>
+                            <div className="bg-green-50 dark:bg-green-900 p-4 rounded-lg">
+                                <p className="text-green-800 dark:text-green-200">
+                                    ✅ Image generated successfully!
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
+                                    Saved to: {generatedImage.webp_path}
+                                </p>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="flex justify-between">
+                        <button onClick={onPrev} className="btn-secondary">
+                            ← Previous
+                        </button>
+                        <button onClick={onNext} className="btn-primary">
+                            Next: Preview →
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        // Blog Preview Component
+        function BlogPreview({ formData, setFormData, onNext, onPrev }) {
+            const [blogTitle, setBlogTitle] = useState('');
+            const [content, setContent] = useState('');
+            const [loading, setLoading] = useState(false);
+            const [error, setError] = useState(null);
+            const [showScrapedData, setShowScrapedData] = useState(false);
+            const [htmlContent, setHtmlContent] = useState('');
+            const [htmlLoading, setHtmlLoading] = useState(false);
+            const [htmlError, setHtmlError] = useState(null);
+            const [generatedHtmlFile, setGeneratedHtmlFile] = useState(null);
+
+            const generateContent = async () => {
+                setLoading(true);
+                setError(null);
+                try {
+                    const response = await fetch(`${API_BASE}/generate-content`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            product: formData.selectedProduct,
+                            industry: formData.selectedIndustry,
+                            keywords: formData.seoKeywords,
+                            linked_keywords: formData.linkedKeywords,
+                            scraped_data: formData.scrapedData
+                        })
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    
+                    const data = await response.json();
+                    if (data.success) {
+                        setContent(data.content);
+                        setFormData(prev => ({
+                            ...prev,
+                            finalContent: data.content
+                        }));
+                    } else {
+                        setError(data.error || 'Failed to generate content. Please try again.');
+                    }
+                } catch (error) {
+                    console.error('Error generating content:', error);
+                    if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                        setError('Network error: Unable to connect to the server. Please check your connection and try again.');
+                    } else if (error.message.includes('HTTP')) {
+                        setError(`Server error: ${error.message}. Please try again later.`);
+                    } else {
+                        setError('An unexpected error occurred while generating content. Please try again.');
+                    }
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const generateHtmlBlog = async () => {
+                setHtmlLoading(true);
+                setHtmlError(null);
+                try {
+                    const response = await fetch(`${API_BASE}/generate-html-blog`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            product: formData.selectedProduct,
+                            industry: formData.selectedIndustry,
+                            keywords: formData.seoKeywords,
+                            linked_keywords: formData.linkedKeywords,
+                            scraped_data: formData.scrapedData,
+                            url_structure: formData.urlStructure
+                        })
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    
+                    const data = await response.json();
+                    if (data.success) {
+                        setHtmlContent(data.html_preview);
+                        setGeneratedHtmlFile({
+                            filename: data.filename,
+                            fileSize: data.file_size,
+                            previewUrl: `http://localhost:5000${data.preview_url}`,
+                            timestamp: data.timestamp,
+                            product: data.product,
+                            industry: data.industry
+                        });
+                        setFormData(prev => ({
+                            ...prev,
+                            generatedHtmlFile: data.filename
+                        }));
+                    } else {
+                        setHtmlError(data.error || 'Failed to generate HTML blog. Please try again.');
+                    }
+                } catch (error) {
+                    console.error('Error generating HTML blog:', error);
+                    if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                        setHtmlError('Network error: Unable to connect to the server. Please check your connection and try again.');
+                    } else if (error.message.includes('HTTP')) {
+                        setHtmlError(`Server error: ${error.message}. Please try again later.`);
+                    } else {
+                        setHtmlError('An unexpected error occurred while generating HTML blog. Please try again.');
+                    }
+                } finally {
+                    setHtmlLoading(false);
+                }
+            };
+
+            const handleNext = () => {
+                setFormData(prev => ({
+                    ...prev,
+                    blogTitle: blogTitle,
+                    finalContent: content,
+                    generatedHtmlFile: generatedHtmlFile
+                }));
+                onNext();
+            };
+
+            return (
+                <div className="card">
+                    <h2 className="text-2xl font-bold mb-6 text-center">Blog Preview</h2>
+                    
+                    {/* Scraped Data Information */}
+                    {formData.scrapedData && formData.storageInfo && (
+                        <div className="mb-6">
+                            <div className="bg-blue-50 dark:bg-blue-900 p-4 rounded-lg">
+                                <div className="flex items-center justify-between mb-2">
+                                    <h3 className="text-lg font-semibold text-blue-800 dark:text-blue-200">
+                                        📊 Scraped Data Available
+                                    </h3>
+                                    <button
+                                        onClick={() => setShowScrapedData(!showScrapedData)}
+                                        className="text-blue-600 hover:text-blue-800 text-sm underline"
+                                    >
+                                        {showScrapedData ? 'Hide Details' : 'Show Details'}
+                                    </button>
+                                </div>
+                                <div className="text-blue-700 dark:text-blue-300 text-sm">
+                                    <p>📄 Source: {formData.urlStructure}</p>
+                                    <p>📁 Stored: {formData.storageInfo.filename}</p>
+                                    <p>🕐 Analyzed: {new Date(formData.storageInfo.stored_at).toLocaleString()}</p>
+                                </div>
+                                {showScrapedData && (
+                                    <div className="mt-3 p-3 bg-white dark:bg-gray-800 rounded border max-h-48 overflow-y-auto">
+                                        <h4 className="font-medium text-gray-800 dark:text-gray-200 mb-2">Website Content Preview:</h4>
+                                        <pre className="text-xs text-gray-600 dark:text-gray-400 whitespace-pre-wrap">
+                                            {typeof formData.scrapedData === 'string' 
+                                                ? formData.scrapedData.substring(0, 500) + '...' 
+                                                : JSON.stringify(formData.scrapedData, null, 2).substring(0, 500) + '...'}
+                                        </pre>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+                    
+                    <div className="mb-6">
+                        <label className="block text-sm font-medium mb-2">
+                            Blog Title:
+                        </label>
+                        <input
+                            type="text"
+                            className="input-field"
+                            value={blogTitle}
+                            onChange={(e) => setBlogTitle(e.target.value)}
+                            placeholder="Enter your blog title"
+                        />
+                    </div>
+
+                    <div className="text-center mb-6">
+                        <button
+                            onClick={generateContent}
+                            disabled={loading}
+                            className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {loading ? (
+                                <>
+                                    <div className="loading mr-2"></div>
+                                    Generating Content...
+                                </>
+                            ) : (
+                                content ? 'Regenerate Blog Content' : 'Generate Blog Content'
+                            )}
+                        </button>
+                    </div>
+
+                    {/* Error Display */}
+                    {error && (
+                        <div className="mb-6">
+                            <div className="bg-red-50 dark:bg-red-900 p-4 rounded-lg">
+                                <div className="flex items-start justify-between">
+                                    <div className="flex items-start">
+                                        <span className="text-red-400 mr-2">❌</span>
+                                        <div>
+                                            <h4 className="font-medium text-red-800 dark:text-red-200 mb-1">
+                                                Content Generation Failed
+                                            </h4>
+                                            <p className="text-red-700 dark:text-red-300 text-sm">
+                                                {error}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <button
+                                        onClick={() => setError(null)}
+                                        className="text-red-500 hover:text-red-700 ml-4"
+                                    >
+                                        ✕
+                                    </button>
+                                </div>
+                                <div className="mt-3">
+                                    <button
+                                        onClick={generateContent}
+                                        disabled={loading}
+                                        className="btn-secondary text-sm"
+                                    >
+                                        🔄 Try Again
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Content Display */}
+                    {content && (
+                        <div className="mb-6">
+                            <div className="flex items-center justify-between mb-3">
+                                <h3 className="text-lg font-semibold">Generated Content:</h3>
+                                <div className="flex space-x-2">
+                                    <button
+                                        onClick={() => navigator.clipboard.writeText(content)}
+                                        className="text-sm text-blue-600 hover:text-blue-800 underline"
+                                    >
+                                        📋 Copy
+                                    </button>
+                                    <button
+                                        onClick={generateContent}
+                                        disabled={loading}
+                                        className="text-sm text-blue-600 hover:text-blue-800 underline"
+                                    >
+                                        🔄 Regenerate
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg max-h-96 overflow-y-auto border">
+                                <pre className="whitespace-pre-wrap text-sm font-mono">{content}</pre>
+                            </div>
+                            
+                            {/* Content Stats */}
+                            <div className="mt-2 text-xs text-gray-500 flex justify-between">
+                                <span>📝 {content.split(' ').length} words</span>
+                                <span>📏 {content.length} characters</span>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* HTML Blog Generation Section */}
+                    <div className="mb-6">
+                        <div className="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900 dark:to-blue-900 p-6 rounded-lg border-2 border-purple-200 dark:border-purple-700">
+                            <div className="flex items-center justify-between mb-4">
+                                <h3 className="text-xl font-semibold text-purple-800 dark:text-purple-200">
+                                    🌐 Generate Complete HTML Blog
+                                </h3>
+                                <span className="text-sm bg-purple-100 dark:bg-purple-800 text-purple-700 dark:text-purple-200 px-3 py-1 rounded-full font-medium">
+                                    Powered by Claude AI
+                                </span>
+                            </div>
+                            
+                            <p className="text-purple-700 dark:text-purple-300 text-sm mb-4">
+                                Create a complete, professional HTML file with styling, SEO optimization, and all your collected data integrated seamlessly.
+                            </p>
+                            
+                            <div className="text-center mb-4">
+                                <button
+                                    onClick={generateHtmlBlog}
+                                    disabled={htmlLoading || !formData.selectedProduct || !formData.selectedIndustry}
+                                    className="btn-primary bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    {htmlLoading ? (
+                                        <>
+                                            <div className="loading mr-2"></div>
+                                            Generating HTML Blog...
+                                        </>
+                                    ) : generatedHtmlFile ? (
+                                        '🔄 Regenerate HTML Blog'
+                                    ) : (
+                                        '🚀 Generate HTML Blog'
+                                    )}
+                                </button>
+                            </div>
+
+                            {/* HTML Error Display */}
+                            {htmlError && (
+                                <div className="mb-4">
+                                    <div className="bg-red-50 dark:bg-red-900 p-4 rounded-lg">
+                                        <div className="flex items-start justify-between">
+                                            <div className="flex items-start">
+                                                <span className="text-red-400 mr-2">❌</span>
+                                                <div>
+                                                    <h4 className="font-medium text-red-800 dark:text-red-200 mb-1">
+                                                        HTML Blog Generation Failed
+                                                    </h4>
+                                                    <p className="text-red-700 dark:text-red-300 text-sm">
+                                                        {htmlError}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <button
+                                                onClick={() => setHtmlError(null)}
+                                                className="text-red-500 hover:text-red-700 ml-4"
+                                            >
+                                                ✕
+                                            </button>
+                                        </div>
+                                        <div className="mt-3">
+                                            <button
+                                                onClick={generateHtmlBlog}
+                                                disabled={htmlLoading}
+                                                className="btn-secondary text-sm"
+                                            >
+                                                🔄 Try Again
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Generated HTML File Display */}
+                            {generatedHtmlFile && (
+                                <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border">
+                                    <div className="flex items-center justify-between mb-3">
+                                        <h4 className="font-semibold text-green-800 dark:text-green-200">
+                                            ✅ HTML Blog Generated Successfully!
+                                        </h4>
+                                    </div>
+                                    
+                                    <div className="grid grid-cols-2 gap-4 text-sm mb-4">
+                                        <div>
+                                            <span className="font-medium text-gray-700 dark:text-gray-300">📄 File:</span>
+                                            <span className="ml-2 font-mono text-blue-600 dark:text-blue-400">
+                                                {generatedHtmlFile.filename}
+                                            </span>
+                                        </div>
+                                        <div>
+                                            <span className="font-medium text-gray-700 dark:text-gray-300">📊 Size:</span>
+                                            <span className="ml-2">{(generatedHtmlFile.fileSize / 1024).toFixed(1)} KB</span>
+                                        </div>
+                                        <div>
+                                            <span className="font-medium text-gray-700 dark:text-gray-300">🏢 Product:</span>
+                                            <span className="ml-2">{generatedHtmlFile.product}</span>
+                                        </div>
+                                        <div>
+                                            <span className="font-medium text-gray-700 dark:text-gray-300">🏭 Industry:</span>
+                                            <span className="ml-2">{generatedHtmlFile.industry}</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="flex flex-wrap gap-2">
+                                        <a 
+                                            href={generatedHtmlFile.previewUrl} 
+                                            target="_blank" 
+                                            rel="noopener noreferrer"
+                                            className="btn-primary text-sm bg-green-600 hover:bg-green-700"
+                                        >
+                                            🔍 Preview HTML
+                                        </a>
+                                        <button
+                                            onClick={() => window.open(generatedHtmlFile.previewUrl, '_blank')}
+                                            className="btn-secondary text-sm"
+                                        >
+                                            📱 Open in New Tab
+                                        </button>
+                                        <button
+                                            onClick={() => navigator.clipboard.writeText(generatedHtmlFile.previewUrl)}
+                                            className="btn-secondary text-sm"
+                                        >
+                                            📋 Copy URL
+                                        </button>
+                                    </div>
+                                    
+                                    {htmlContent && (
+                                        <div className="mt-4">
+                                            <details className="cursor-pointer">
+                                                <summary className="font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                                    📝 HTML Preview
+                                                </summary>
+                                                <div className="bg-gray-50 dark:bg-gray-900 p-3 rounded border max-h-32 overflow-y-auto">
+                                                    <pre className="text-xs font-mono text-gray-600 dark:text-gray-400 whitespace-pre-wrap">
+                                                        {htmlContent}
+                                                    </pre>
+                                                </div>
+                                            </details>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Generation Summary */}
+                    {content && (
+                        <div className="mb-6 p-3 bg-green-50 dark:bg-green-900 rounded-lg">
+                            <h4 className="font-medium text-green-800 dark:text-green-200 mb-2">
+                                ✅ Content Generated Successfully
+                            </h4>
+                            <div className="text-green-700 dark:text-green-300 text-sm space-y-1">
+                                <p>🏢 Product: {formData.selectedProduct}</p>
+                                <p>🏭 Industry: {formData.selectedIndustry}</p>
+                                <p>🔗 SEO Keywords: {formData.seoKeywords?.length || 0} keywords included</p>
+                                <p>🖇️ Linked Keywords: {Object.keys(formData.linkedKeywords || {}).length} links included</p>
+                                {formData.scrapedData && (
+                                    <p>🌐 Website Data: Incorporated from {formData.urlStructure}</p>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="flex justify-between">
+                        <button onClick={onPrev} className="btn-secondary">
+                            ← Previous
+                        </button>
+                        <button
+                            onClick={handleNext}
+                            disabled={!content || !blogTitle}
+                            className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            Complete →
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        // Done Page Component
+        function DonePage({ formData, onRestart }) {
+            const downloadContent = () => {
+                const element = document.createElement('a');
+                const file = new Blob([formData.finalContent], { type: 'text/plain' });
+                element.href = URL.createObjectURL(file);
+                element.download = `${formData.blogTitle || 'blog-content'}.txt`;
+                document.body.appendChild(element);
+                element.click();
+                document.body.removeChild(element);
+            };
+
+            const downloadHTMLBlog = async () => {
+                if (formData.generatedHtmlFile && formData.generatedHtmlFile.filename) {
+                    try {
+                        // Fetch the HTML content from the server
+                        const response = await fetch(`/${formData.generatedHtmlFile.filename}`);
+                        if (response.ok) {
+                            const htmlContent = await response.text();
+                            
+                            // Create download
+                            const element = document.createElement('a');
+                            const file = new Blob([htmlContent], { type: 'text/html' });
+                            element.href = URL.createObjectURL(file);
+                            element.download = formData.generatedHtmlFile.filename.split('/').pop();
+                            document.body.appendChild(element);
+                            element.click();
+                            document.body.removeChild(element);
+                        } else {
+                            alert('Failed to fetch HTML file for download');
+                        }
+                    } catch (error) {
+                        console.error('Error downloading HTML file:', error);
+                        alert('Error downloading HTML file');
+                    }
+                } else {
+                    alert('No HTML blog file available. Please generate HTML blog first.');
+                }
+            };
+
+            const copyToClipboard = () => {
+                navigator.clipboard.writeText(formData.finalContent);
+                alert('Content copied to clipboard!');
+            };
+
+            return (
+                <div className="card text-center">
+                    <h2 className="text-3xl font-bold mb-6" style={{color: 'var(--primary)'}}>
+                        🎉 Blog Generation Complete!
+                    </h2>
+                    
+                    <div className="mb-8">
+                        <h3 className="text-xl font-semibold mb-4">Your Blog Details:</h3>
+                        <div className="text-left bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+                            <p><strong>Title:</strong> {formData.blogTitle}</p>
+                            <p><strong>Product:</strong> {formData.selectedProduct}</p>
+                            <p><strong>Industry:</strong> {formData.selectedIndustry}</p>
+                            <p><strong>SEO Keywords:</strong> {formData.seoKeywords?.length || 0} keywords</p>
+                            <p><strong>Linked Keywords:</strong> {Object.keys(formData.linkedKeywords || {}).length} links</p>
+                            <p><strong>Images Generated:</strong> {formData.generatedImages?.length || 0}</p>
+                            {formData.generatedHtmlFile && (
+                                <p><strong>HTML Blog:</strong> ✅ Complete HTML file generated</p>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* HTML File Section */}
+                    {formData.generatedHtmlFile && (
+                        <div className="mb-8">
+                            <h3 className="text-xl font-semibold mb-4 text-purple-800 dark:text-purple-200">
+                                🌐 Generated HTML Blog
+                            </h3>
+                            <div className="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900 dark:to-blue-900 p-4 rounded-lg border-2 border-purple-200 dark:border-purple-700">
+                                <div className="grid grid-cols-2 gap-4 text-sm mb-4">
+                                    <div>
+                                        <span className="font-medium">📄 File:</span>
+                                        <span className="ml-2 font-mono text-blue-600 dark:text-blue-400 break-all">
+                                            {formData.generatedHtmlFile.filename || formData.generatedHtmlFile}
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <span className="font-medium">📊 Status:</span>
+                                        <span className="ml-2 text-green-600 dark:text-green-400">Ready to use</span>
+                                    </div>
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    <a 
+                                        href={formData.generatedHtmlFile.previewUrl || `http://localhost:5000/content/${formData.generatedHtmlFile.filename || formData.generatedHtmlFile}`}
+                                        target="_blank" 
+                                        rel="noopener noreferrer"
+                                        className="btn-primary text-sm bg-green-600 hover:bg-green-700"
+                                    >
+                                        🔍 View HTML Blog
+                                    </a>
+                                    <button
+                                        onClick={() => window.open(
+                                            formData.generatedHtmlFile.previewUrl || `http://localhost:5000/content/${formData.generatedHtmlFile.filename || formData.generatedHtmlFile}`,
+                                            '_blank'
+                                        )}
+                                        className="btn-secondary text-sm"
+                                    >
+                                        📱 Open in New Tab
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="flex flex-wrap justify-center gap-4 mb-8">
+                        <button onClick={downloadContent} className="btn-primary">
+                            📥 Download Content (.txt)
+                        </button>
+                        {formData.generatedHtmlFile && (
+                            <button onClick={downloadHTMLBlog} className="btn-primary">
+                                🌐 Download HTML Blog
+                            </button>
+                        )}
+                        <button onClick={copyToClipboard} className="btn-secondary">
+                            📋 Copy to Clipboard
+                        </button>
+                    </div>
+
+                    <button onClick={onRestart} className="btn-primary">
+                        🔄 Create Another Blog
+                    </button>
+                </div>
+            );
+        }
+
+        // Render the App
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>

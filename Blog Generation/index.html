@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uptivity Blog Generation Tool 2025</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        :root {
+            --primary: #2EA3F2;
+            --blue-primary: #2EA3F2;
+            --blue-light: #e8f4fd;
+            --blue-dark: #1e7bb8;
+            --blue-hover: #2693d9;
+            --ring: #2EA3F2;
+            --sidebar-primary: #2EA3F2;
+            --font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            margin: 0;
+            padding: 0;
+            background: #fafafa;
+            transition: all 0.3s ease;
+        }
+
+        body.dark {
+            background: #0a0a0a;
+            color: #ffffff;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: var(--blue-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 0.5rem;
+            background: #e5e7eb;
+            border-radius: 0.25rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--blue-hover));
+            transition: width 0.3s ease;
+            border-radius: 0.25rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s;
+        }
+
+        body.dark .card,
+        .dark .card {
+            background: #1a1a1a;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px -5px rgba(46, 163, 242, 0.25);
+        }
+
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .tag {
+            display: inline-block;
+            background: var(--blue-light);
+            color: var(--blue-dark);
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+            margin: 0.25rem;
+        }
+
+        body.dark .tag {
+            background: rgba(46, 163, 242, 0.2);
+            color: var(--primary);
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-family: var(--font-family);
+            transition: all 0.2s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(46, 163, 242, 0.1);
+        }
+
+        body.dark .input-field {
+            background: #262626;
+            border-color: #404040;
+            color: white;
+        }
+
+        .success-message {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        body.dark .success-message {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        body.dark .error-message {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // API Base URL - will work on both local and Vercel
+        const API_BASE = '';
+
+        // Main App Component
+        function App() {
+            const [darkMode, setDarkMode] = useState(false);
+            const [currentStep, setCurrentStep] = useState(1);
+            const [product, setProduct] = useState('');
+            const [productDesc, setProductDesc] = useState('');
+            const [industries, setIndustries] = useState([]);
+            const [selectedIndustry, setSelectedIndustry] = useState('');
+            const [keywords, setKeywords] = useState([]);
+            const [selectedKeywords, setSelectedKeywords] = useState([]);
+            const [linkedKeywords, setLinkedKeywords] = useState({});
+            const [scrapedUrl, setScrapedUrl] = useState('');
+            const [scrapedData, setScrapedData] = useState('');
+            const [isGenerating, setIsGenerating] = useState(false);
+            const [generatedContent, setGeneratedContent] = useState('');
+            const [products, setProducts] = useState({});
+            const [error, setError] = useState('');
+            const [success, setSuccess] = useState('');
+
+            useEffect(() => {
+                // Load products on mount
+                loadProducts();
+                // Check API status
+                checkApiStatus();
+            }, []);
+
+            useEffect(() => {
+                document.body.classList.toggle('dark', darkMode);
+            }, [darkMode]);
+
+            const loadProducts = async () => {
+                try {
+                    const response = await fetch(`${API_BASE}/api/products`);
+                    const data = await response.json();
+                    setProducts(data.products);
+                } catch (error) {
+                    console.error('Error loading products:', error);
+                    setError('Failed to load products');
+                }
+            };
+
+            const checkApiStatus = async () => {
+                try {
+                    const response = await fetch(`${API_BASE}/api/check-api-status`);
+                    const status = await response.json();
+                    console.log('API Status:', status);
+                } catch (error) {
+                    console.error('Error checking API status:', error);
+                }
+            };
+
+            const generateIndustries = async () => {
+                setIsGenerating(true);
+                setError('');
+                try {
+                    const response = await fetch(`${API_BASE}/api/industries`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            product,
+                            product_desc: productDesc,
+                            num_industries: 5
+                        })
+                    });
+                    const data = await response.json();
+                    if (data.success !== false) {
+                        setIndustries(data.industries || []);
+                        setCurrentStep(3);
+                    } else {
+                        setError(data.error || 'Failed to generate industries');
+                    }
+                } catch (error) {
+                    setError('Error generating industries: ' + error.message);
+                }
+                setIsGenerating(false);
+            };
+
+            const generateKeywords = async () => {
+                setIsGenerating(true);
+                setError('');
+                try {
+                    const response = await fetch(`${API_BASE}/api/keywords`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            product,
+                            product_desc: productDesc,
+                            industry: selectedIndustry,
+                            num_keywords: 10
+                        })
+                    });
+                    const data = await response.json();
+                    if (data.success !== false) {
+                        setKeywords(data.keywords || []);
+                        setCurrentStep(4);
+                    } else {
+                        setError(data.error || 'Failed to generate keywords');
+                    }
+                } catch (error) {
+                    setError('Error generating keywords: ' + error.message);
+                }
+                setIsGenerating(false);
+            };
+
+            const scrapeUrl = async () => {
+                if (!scrapedUrl) return;
+                
+                setIsGenerating(true);
+                setError('');
+                try {
+                    const response = await fetch(`${API_BASE}/api/scrape-url`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ url: scrapedUrl })
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        setScrapedData(data.data.content);
+                        setSuccess('URL scraped successfully!');
+                    } else {
+                        setError(data.error || 'Failed to scrape URL');
+                    }
+                } catch (error) {
+                    setError('Error scraping URL: ' + error.message);
+                }
+                setIsGenerating(false);
+            };
+
+            const generateBlog = async () => {
+                setIsGenerating(true);
+                setError('');
+                setSuccess('');
+                try {
+                    const response = await fetch(`${API_BASE}/api/generate-html-blog`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            product,
+                            industry: selectedIndustry,
+                            keywords: selectedKeywords,
+                            scraped_data: scrapedData,
+                            linked_keywords: linkedKeywords
+                        })
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        setGeneratedContent(data.filename);
+                        setSuccess(`Blog generated successfully! File: ${data.filename}`);
+                        setCurrentStep(6);
+                    } else {
+                        setError(data.error || 'Failed to generate blog');
+                    }
+                } catch (error) {
+                    setError('Error generating blog: ' + error.message);
+                }
+                setIsGenerating(false);
+            };
+
+            const renderStep = () => {
+                switch(currentStep) {
+                    case 1:
+                        return (
+                            <div className="space-y-4">
+                                <h2 className="text-2xl font-semibold mb-4">Step 1: Select Product</h2>
+                                <select 
+                                    className="input-field"
+                                    value={product}
+                                    onChange={(e) => {
+                                        setProduct(e.target.value);
+                                        setProductDesc(products[e.target.value] || '');
+                                    }}
+                                >
+                                    <option value="">Select a product...</option>
+                                    {Object.keys(products).map(prod => (
+                                        <option key={prod} value={prod}>{prod}</option>
+                                    ))}
+                                </select>
+                                {productDesc && (
+                                    <div className="p-4 bg-gray-100 dark:bg-gray-800 rounded">
+                                        <p className="text-sm">{productDesc}</p>
+                                    </div>
+                                )}
+                                <button 
+                                    className="btn-primary"
+                                    disabled={!product}
+                                    onClick={() => setCurrentStep(2)}
+                                >
+                                    Next Step
+                                </button>
+                            </div>
+                        );
+                    
+                    case 2:
+                        return (
+                            <div className="space-y-4">
+                                <h2 className="text-2xl font-semibold mb-4">Step 2: Generate Industries</h2>
+                                <p>Product: <strong>{product}</strong></p>
+                                <button 
+                                    className="btn-primary"
+                                    disabled={isGenerating}
+                                    onClick={generateIndustries}
+                                >
+                                    {isGenerating ? 'Generating...' : 'Generate Industries'}
+                                </button>
+                            </div>
+                        );
+                    
+                    case 3:
+                        return (
+                            <div className="space-y-4">
+                                <h2 className="text-2xl font-semibold mb-4">Step 3: Select Industry</h2>
+                                <div className="space-y-2">
+                                    {industries.map(industry => (
+                                        <label key={industry} className="flex items-center space-x-2 cursor-pointer">
+                                            <input 
+                                                type="radio"
+                                                name="industry"
+                                                value={industry}
+                                                checked={selectedIndustry === industry}
+                                                onChange={(e) => setSelectedIndustry(e.target.value)}
+                                                className="text-primary"
+                                            />
+                                            <span>{industry}</span>
+                                        </label>
+                                    ))}
+                                </div>
+                                <button 
+                                    className="btn-primary"
+                                    disabled={!selectedIndustry || isGenerating}
+                                    onClick={generateKeywords}
+                                >
+                                    {isGenerating ? 'Generating...' : 'Generate Keywords'}
+                                </button>
+                            </div>
+                        );
+                    
+                    case 4:
+                        return (
+                            <div className="space-y-4">
+                                <h2 className="text-2xl font-semibold mb-4">Step 4: Select Keywords</h2>
+                                <div className="space-y-2">
+                                    {keywords.map(keyword => (
+                                        <label key={keyword} className="flex items-center space-x-2 cursor-pointer">
+                                            <input 
+                                                type="checkbox"
+                                                value={keyword}
+                                                checked={selectedKeywords.includes(keyword)}
+                                                onChange={(e) => {
+                                                    if (e.target.checked) {
+                                                        setSelectedKeywords([...selectedKeywords, keyword]);
+                                                    } else {
+                                                        setSelectedKeywords(selectedKeywords.filter(k => k !== keyword));
+                                                    }
+                                                }}
+                                                className="text-primary"
+                                            />
+                                            <span>{keyword}</span>
+                                        </label>
+                                    ))}
+                                </div>
+                                <button 
+                                    className="btn-primary"
+                                    disabled={selectedKeywords.length === 0}
+                                    onClick={() => setCurrentStep(5)}
+                                >
+                                    Next Step
+                                </button>
+                            </div>
+                        );
+                    
+                    case 5:
+                        return (
+                            <div className="space-y-4">
+                                <h2 className="text-2xl font-semibold mb-4">Step 5: Optional - Scrape URL</h2>
+                                <p className="text-sm text-gray-600 dark:text-gray-400">
+                                    Optionally provide a URL to scrape for additional context
+                                </p>
+                                <input 
+                                    type="url"
+                                    className="input-field"
+                                    placeholder="https://example.com/article"
+                                    value={scrapedUrl}
+                                    onChange={(e) => setScrapedUrl(e.target.value)}
+                                />
+                                <div className="flex space-x-4">
+                                    <button 
+                                        className="btn-secondary"
+                                        disabled={!scrapedUrl || isGenerating}
+                                        onClick={scrapeUrl}
+                                    >
+                                        {isGenerating ? 'Scraping...' : 'Scrape URL'}
+                                    </button>
+                                    <button 
+                                        className="btn-primary"
+                                        disabled={isGenerating}
+                                        onClick={generateBlog}
+                                    >
+                                        {isGenerating ? 'Generating Blog...' : 'Generate Blog'}
+                                    </button>
+                                </div>
+                                {scrapedData && (
+                                    <div className="p-4 bg-gray-100 dark:bg-gray-800 rounded">
+                                        <p className="text-sm">Scraped {scrapedData.length} characters of content</p>
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    
+                    case 6:
+                        return (
+                            <div className="space-y-4">
+                                <h2 className="text-2xl font-semibold mb-4">Blog Generated!</h2>
+                                <div className="p-6 bg-green-100 dark:bg-green-900 rounded">
+                                    <p className="text-lg">Your blog has been generated successfully!</p>
+                                    <p className="mt-2">File: <strong>{generatedContent}</strong></p>
+                                    <a 
+                                        href={`/content/${generatedContent}`}
+                                        target="_blank"
+                                        className="inline-block mt-4 btn-primary"
+                                    >
+                                        View Blog
+                                    </a>
+                                </div>
+                                <button 
+                                    className="btn-secondary"
+                                    onClick={() => {
+                                        setCurrentStep(1);
+                                        setProduct('');
+                                        setSelectedIndustry('');
+                                        setSelectedKeywords([]);
+                                        setScrapedUrl('');
+                                        setScrapedData('');
+                                        setGeneratedContent('');
+                                    }}
+                                >
+                                    Generate Another Blog
+                                </button>
+                            </div>
+                        );
+                }
+            };
+
+            return (
+                <div className="min-h-screen p-8">
+                    <div className="max-w-4xl mx-auto">
+                        {/* Header */}
+                        <div className="mb-8 text-center">
+                            <h1 className="text-4xl font-bold text-primary mb-2">
+                                Uptivity Blog Generation Tool
+                            </h1>
+                            <p className="text-gray-600 dark:text-gray-400">
+                                Generate SEO-optimized blog content for your products
+                            </p>
+                            <button 
+                                className="mt-4 btn-secondary text-sm"
+                                onClick={() => setDarkMode(!darkMode)}
+                            >
+                                {darkMode ? '☀️ Light Mode' : '🌙 Dark Mode'}
+                            </button>
+                        </div>
+
+                        {/* Progress Bar */}
+                        <div className="mb-8">
+                            <div className="progress-bar">
+                                <div 
+                                    className="progress-fill"
+                                    style={{ width: `${(currentStep / 6) * 100}%` }}
+                                />
+                            </div>
+                            <div className="flex justify-between mt-2 text-sm text-gray-600 dark:text-gray-400">
+                                <span>Step {currentStep} of 6</span>
+                                <span>{Math.round((currentStep / 6) * 100)}% Complete</span>
+                            </div>
+                        </div>
+
+                        {/* Error/Success Messages */}
+                        {error && (
+                            <div className="error-message mb-4">
+                                {error}
+                            </div>
+                        )}
+                        {success && (
+                            <div className="success-message mb-4">
+                                {success}
+                            </div>
+                        )}
+
+                        {/* Main Content */}
+                        <div className="card">
+                            {isGenerating && <div className="loading-spinner" />}
+                            {!isGenerating && renderStep()}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Render the app
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
